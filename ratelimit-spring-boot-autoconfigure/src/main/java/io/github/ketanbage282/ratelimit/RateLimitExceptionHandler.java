@@ -13,9 +13,13 @@ public class RateLimitExceptionHandler {
 
     @ExceptionHandler(RateLimitExceededException.class)
     public ResponseEntity<Map<String, Object>> handle(RateLimitExceededException ex) {
-        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+        var response = ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                 .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getRetryAfterSeconds()))
-                .body(Map.of(
+                .header("X-RateLimit-Remaining", "0");
+        if (ex.getLimit() != null) {
+            response.header("X-RateLimit-Limit", String.valueOf(ex.getLimit()));
+        }
+        return response.body(Map.of(
                         "error", "rate_limit_exceeded",
                         "retryAfterSeconds", ex.getRetryAfterSeconds()));
     }

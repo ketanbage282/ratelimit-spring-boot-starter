@@ -28,7 +28,14 @@ class RateLimitAspectTest {
         Service s = proxy();
         assertThat(s.call("u1")).isEqualTo("ok");
         assertThat(s.call("u1")).isEqualTo("ok");
-        assertThatThrownBy(() -> s.call("u1")).isInstanceOf(RateLimitExceededException.class);
+        assertThatThrownBy(() -> s.call("u1"))
+                .isInstanceOfSatisfying(RateLimitExceededException.class, ex -> {
+                    assertThat(ex.getLimit()).isEqualTo(2);
+                    assertThat(ex.getRetryAfterSeconds()).isBetween(1L, 60L);
+                    var response = new RateLimitExceptionHandler().handle(ex);
+                    assertThat(response.getHeaders().getFirst("X-RateLimit-Limit")).isEqualTo("2");
+                    assertThat(response.getHeaders().getFirst("X-RateLimit-Remaining")).isEqualTo("0");
+                });
         assertThat(s.call("u2")).isEqualTo("ok");   // different key, own limit
     }
 

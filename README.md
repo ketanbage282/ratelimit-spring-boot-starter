@@ -32,8 +32,16 @@ When the limit is exceeded, the client gets:
 ```
 HTTP/1.1 429 Too Many Requests
 Retry-After: 27
+X-RateLimit-Limit: 100
+X-RateLimit-Remaining: 0
 {"error":"rate_limit_exceeded","retryAfterSeconds":27}
 ```
+
+`X-RateLimit-Limit` contains the configured annotation limit, and
+`X-RateLimit-Remaining` is `0` on blocked responses. Custom code using the
+one-argument `RateLimitExceededException` constructor still receives `Retry-After`
+and `X-RateLimit-Remaining`; supply the limit with the two-argument constructor
+to include `X-RateLimit-Limit` as well.
 
 ## Configuration
 
