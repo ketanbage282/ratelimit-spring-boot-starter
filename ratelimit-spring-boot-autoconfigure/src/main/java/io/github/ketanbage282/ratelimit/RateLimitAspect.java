@@ -35,7 +35,7 @@ public class RateLimitAspect {
                     result.allowed());
         }
         if (!result.allowed()) {
-            throw new RateLimitExceededException(result.retryAfterSeconds());
+            throw new RateLimitExceededException(result.retryAfterSeconds(), rateLimit.limit());
         }
         return pjp.proceed();
     }
